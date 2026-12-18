@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساحة الأسهم السعودية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#06231f;color:#f7f2df}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#0b352e;border:1px solid #c9a22755;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0005}
+h1{margin:4px 0;color:#f3d27a;font-size:28px}h2{margin:0 0 12px;color:#f3d27a;font-size:20px}
+.muted{color:#cfe0d8;font-size:14px;line-height:1.7}.gold{color:#f3d27a}.pos{color:#5eeaa0}.neg{color:#ff8f8f}
+button{background:#c9a227;color:#102018;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:16px}
+button.secondary{background:#12463c;color:#f7f2df;border:1px solid #c9a22788}button.danger{background:#7a2730;color:#fff}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #c9a22766;background:#071f1b;color:#fff;font-size:17px;margin:6px 0 10px}
+label{font-size:14px;color:#e8ddba}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order{font-size:64px;font-weight:900;text-align:center;color:#5eeaa0;line-height:1.15}.order.wait{color:#f3d27a}
+.center{text-align:center}.big{font-size:22px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid #ffffff1c;text-align:right}th{color:#f3d27a}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#12463c}
+#gate{min-height:92vh;display:flex;align-items:center}.hidden{display:none!important}.msg{min-height:24px;color:#ff9c9c}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.order{font-size:54px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="gate">
+    <div class="card" style="width:100%">
+      <div class="center"><div style="font-size:46px">📈</div><h1>مساحة الأسهم السعودية</h1>
+      <p class="muted">أمر اليوم المباشر وتجربة ورقية بحساب افتراضي 10,000 ريال.<br>أدخل رمز المشترك للمتابعة.</p></div>
+      <label>كلمة السر</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="رمز الدخول">
+      <button id="login" style="width:100%">دخول</button>
+      <p id="gateMsg" class="msg center"></p>
+      <p class="muted center">تجربة تعليمية ورقية فقط، ولا يوجد وعد بربح مضمون.</p>
+    </div>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="row"><div><h1>مساحة الأسهم</h1><div class="muted">الأسهم السعودية القيادية</div></div><button class="secondary" id="logout">خروج</button></div>
+
+    <section class="card center">
+      <h2>أمر اليوم</h2>
+      <div id="orderWord" class="order">انتظر</div>
+      <div id="orderDetail" class="big"></div>
+      <p id="orderReason" class="muted"></p>
+      <p class="muted">لقطة أسعار إغلاق جلسة الخميس 17 ديسمبر 2026، وليست أسعاراً لحظية. النسخة الثابتة لا تجلب أسعاراً حية تلقائياً.</p>
+    </section>
+
+    <section class="card">
+      <h2>حسابي التجريبي</h2>
+      <div class="grid">
+        <div>النقد المتاح<div id="cash" class="big gold"></div></div>
+        <div>قيمة المحفظة<div id="equity" class="big gold"></div></div>
+        <div>قيمة الأسهم<div id="holdingsValue" class="big"></div></div>
+        <div>الربح / الخسارة<div id="pnl" class="big"></div></div>
+      </div>
+      <p class="muted">يبدأ الحساب بـ10,000 ريال افتراضية، ويُحفظ تقدمك في متصفحك فقط.</p>
+      <button class="danger" id="reset">تصفير الحساب التجريبي</button>
+    </section>
+
+    <section class="card">
+      <h2>شراء / بيع ورقي</h2>
+      <label>السهم</label><select id="tradeSymbol"></select>
+      <div class="grid">
+        <div><label>الكمية (سهم)</label><input id="qty" type="number" min="1" step="1" placeholder="مثال: 10"></div>
+        <div><label>أو المبلغ (ريال)</label><input id="amount" type="number" min="1" step="1" placeholder="مثال: 1000"></div>
+      </div>
+      <p id="tradePreview" class="muted"></p>
+      <div class="grid"><button id="buy">اشترِ ورقياً</button><button class="secondary" id="sell">بِع ورقياً</button></div>
+      <p id="tradeMsg" class="msg"></p>
+    </section>
+
+    <section class="card"><h2>أسهمي</h2><div id="positions"></div></section>
+
+    <section class="card"><h2>الأسهم القيادية العشرون</h2>
+      <table><thead><tr><th>السهم</th><th>الرمز</th><th>السعر</th><th>التغير</th></tr></thead><tbody id="stocks"></tbody></table>
+    </section>
+
+    <section class="card"><h2>قائمة التجنب الآن</h2><div id="avoid"></div>
+      <p class="muted">أسهم أغلقت على تراجع في لقطة البيانات، فلا تُشترى حتى يتحسن زخمها.</p>
+    </section>
+
+    <section class="card"><h2>سجل العمليات</h2><div id="log"></div></section>
+
+    <p class="muted center">هذه مساحة تجربة ورقية تعليمية، وليست توصية استثمارية ولا وعداً بربح مضمون. لا أحد يستطيع الجزم بحركة سهم.</p>
+  </main>
+</div>
+<script>
+const PASSWORD_HASH="348a1bf585e5d8a7519704bec68721384c765a7bd95689a3208dcdb7331d7c1a";
+const DATA_DATE="17 ديسمبر 2026";
+const STOCKS=[
+{name:"أرامكو السعودية",symbol:"2222",price:26.04,change:0.46},
+{name:"مصرف الراجحي",symbol:"1120",price:58.85,change:0.86},
+{name:"البنك الأهلي السعودي",symbol:"1180",price:35.74,change:0.39},
+{name:"معادن",symbol:"1211",price:56.00,change:1.45},
+{name:"الاتصالات السعودية stc",symbol:"7010",price:40.74,change:0.34},
+{name:"سابك",symbol:"2010",price:47.98,change:-0.04},
+{name:"أكوا باور",symbol:"2082",price:172.30,change:0.23},
+{name:"مصرف الإنماء",symbol:"1150",price:20.76,change:1.37},
+{name:"بنك الرياض",symbol:"1010",price:19.88,change:1.84},
+{name:"البنك السعودي الأول",symbol:"1060",price:31.34,change:1.29},
+{name:"البنك العربي الوطني",symbol:"1080",price:20.68,change:2.12},
+{name:"سابك للمغذيات الزراعية",symbol:"2020",price:108.50,change:0.84},
+{name:"لوبريف",symbol:"2223",price:104.70,change:1.45},
+{name:"المراعي",symbol:"2280",price:41.00,change:1.18},
+{name:"د. سليمان الحبيب",symbol:"4013",price:208.00,change:2.61},
+{name:"موبايلي",symbol:"7020",price:60.20,change:2.64},
+{name:"حلول stc",symbol:"7202",price:94.55,change:3.22},
+{name:"دار الأركان",symbol:"4300",price:19.65,change:1.24},
+{name:"البحري",symbol:"4030",price:34.32,change:-0.81},
+{name:"السعودية للكهرباء",symbol:"5110",price:15.64,change:-0.38}
+];
+const $=id=>document.getElementById(id);
+const money=n=>n.toLocaleString("ar-SA",{minimumFractionDigits:2,maximumFractionDigits:2})+" ريال";
+const bySymbol=s=>STOCKS.find(x=>x.symbol===s);
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem("saudiStocksPaperV1"));if(s&&typeof s.cash==="number")return s}catch(e){}return{cash:10000,positions:{},log:[]}}
+function save(){localStorage.setItem("saudiStocksPaperV1",JSON.stringify(state))}
+async function sha256(text){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function login(){
+  const ok=(await sha256($("password").value))===PASSWORD_HASH;
+  if(!ok){$("gateMsg").textContent="كلمة السر غير صحيحة";return}
+  sessionStorage.setItem("saudiStocksAuth","1");showApp();
+}
+function showApp(){$("gate").classList.add("hidden");$("app").classList.remove("hidden");render()}
+$("login").onclick=login;
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("logout").onclick=()=>{sessionStorage.removeItem("saudiStocksAuth");location.reload()};
+
+function dayOrder(){
+  const up=STOCKS.filter(s=>s.change>0).length;
+  const candidates=STOCKS.filter(s=>s.change>=0.8&&s.change<=3.0).sort((a,b)=>b.change-a.change);
+  if(up>=14&&candidates.length){
+    const s=candidates[0];
+    return{word:"اشترِ",stock:s,up,target:s.price*1.05,stop:s.price*0.97,
+      reason:`الزخم إيجابي في ${up} من 20 سهماً، و${s.name} الأقوى ضمن نطاق زخم غير مفرط (${s.change.toFixed(2)}%).`};
+  }
+  return{word:"انتظر",stock:null,up,reason:`لم تكتمل شروط الشراء: الأسهم الصاعدة ${up} من 20، ولا مرشح بزخم مناسب.`};
+}
+function verdict(pos,stock){
+  const pct=(stock.price/pos.avg-1)*100;
+  if(pct<=-3||pct>=5||stock.change<0)return"بِع";
+  return"خلِّه";
+}
+function render(){
+  const o=dayOrder();
+  $("orderWord").textContent=o.word;
+  $("orderWord").className="order"+(o.word==="انتظر"?" wait":"");
+  $("orderDetail").innerHTML=o.stock?`${o.stock.name} (${o.stock.symbol})<br>السعر ${o.stock.price.toFixed(2)} ريال · الهدف ${o.target.toFixed(2)} · حد البيع ${o.stop.toFixed(2)}`:"لا شراء اليوم حتى تكتمل الشروط";
+  $("orderReason").textContent=o.reason+" لقطة "+DATA_DATE+".";
+
+  $("tradeSymbol").innerHTML=STOCKS.map(s=>`<option value="${s.symbol}">${s.name} — ${s.price.toFixed(2)} ريال</option>`).join("");
+  $("stocks").innerHTML=STOCKS.map(s=>`<tr><td>${s.name}</td><td>${s.symbol}</td><td>${s.price.toFixed(2)}</td><td class="${s.change>=0?"pos":"neg"}">${s.change>=0?"+":""}${s.change.toFixed(2)}%</td></tr>`).join("");
+  const avoid=STOCKS.filter(s=>s.change<0);
+  $("avoid").innerHTML=avoid.length?avoid.map(s=>`<p><span class="pill">تجنّب</span> ${s.name} (${s.symbol}) <span class="neg">${s.change.toFixed(2)}%</span></p>`).join(""):"<p>لا أسهم في قائمة التجنب في هذه اللقطة.</p>";
+
+  let holdings=0,rows="";
+  for(const [symbol,pos] of Object.entries(state.positions)){
+    if(!pos.qty)continue;
+    const s=bySymbol(symbol),value=pos.qty*s.price,pl=value-pos.qty*pos.avg,pct=(s.price/pos.avg-1)*100;
+    holdings+=value;
+    rows+=`<div class="card" style="margin:8px 0"><div class="row"><b>${s.name} (${symbol})</b><span class="pill">${verdict(pos,s)}</span></div>
+    <div class="muted">الكمية ${pos.qty} · متوسط التكلفة ${pos.avg.toFixed(2)} · السعر الحالي ${s.price.toFixed(2)}<br>القيمة ${money(value)} · الربح/الخسارة <span class="${pl>=0?"pos":"neg"}">${money(pl)} (${pct.toFixed(2)}%)</span></div></div>`;
+  }
+  $("positions").innerHTML=rows||'<p class="muted">لا أسهم بعد. اشترِ ورقياً من الأعلى لتجربة الحساب.</p>';
+  const equity=state.cash+holdings,pnl=equity-10000;
+  $("cash").textContent=money(state.cash);
+  $("holdingsValue").textContent=money(holdings);
+  $("equity").textContent=money(equity);
+  $("pnl").innerHTML=`<span class="${pnl>=0?"pos":"neg"}">${money(pnl)} (${(pnl/100).toFixed(2)}%)</span>`;
+  $("log").innerHTML=state.log.length?state.log.slice().reverse().map(x=>`<p>${x}</p>`).join(""):'<p class="muted">لا عمليات بعد.</p>';
+  preview();
+}
+function tradeQty(stock){
+  const q=parseInt($("qty").value,10),a=parseFloat($("amount").value);
+  if(q>0)return q;
+  if(a>0)return Math.floor(a/stock.price);
+  return 0;
+}
+function preview(){
+  const s=bySymbol($("tradeSymbol").value)||STOCKS[0],q=tradeQty(s);
+  $("tradePreview").textContent=q?`${q} سهم × ${s.price.toFixed(2)} = ${money(q*s.price)}`:"أدخل كمية أو مبلغاً لترى قيمة العملية.";
+}
+["qty","amount","tradeSymbol"].forEach(id=>$(id).addEventListener("input",preview));
+function trade(side){
+  const s=bySymbol($("tradeSymbol").value),q=tradeQty(s),total=q*s.price;
+  $("tradeMsg").textContent="";
+  if(!q){$("tradeMsg").textContent="أدخل كمية صحيحة أو مبلغاً يكفي لسهم واحد على الأقل.";return}
+  const pos=state.positions[s.symbol]||{qty:0,avg:0};
+  if(side==="buy"){
+    if(total>state.cash){$("tradeMsg").textContent="النقد المتاح لا يكفي لهذه العملية.";return}
+    pos.avg=(pos.qty*pos.avg+total)/(pos.qty+q);pos.qty+=q;state.cash-=total;
+    state.log.push(`شراء ورقي: ${q} سهم ${s.name} بسعر ${s.price.toFixed(2)} = ${money(total)}`);
+  }else{
+    if(q>pos.qty){$("tradeMsg").textContent="لا تملك هذه الكمية في محفظتك الورقية.";return}
+    pos.qty-=q;state.cash+=total;if(!pos.qty)pos.avg=0;
+    state.log.push(`بيع ورقي: ${q} سهم ${s.name} بسعر ${s.price.toFixed(2)} = ${money(total)}`);
+  }
+  state.positions[s.symbol]=pos;save();render();
+  $("tradeMsg").style.color="#5eeaa0";$("tradeMsg").textContent="تمت العملية الورقية وحُفظت في متصفحك.";
+}
+$("buy").onclick=()=>trade("buy");
+$("sell").onclick=()=>trade("sell");
+$("reset").onclick=()=>{if(confirm("تصفير الحساب التجريبي والعودة إلى 10,000 ريال؟")){state={cash:10000,positions:{},log:[]};save();render()}};
+if(sessionStorage.getItem("saudiStocksAuth")==="1")showApp();
+</script>
+</body>
+</html>
